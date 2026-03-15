@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AgentSpec — AI Agent Readiness Audit for B2B Marketing</title>
+<meta name="description" content="We audit your marketing operation across five dimensions, tell you where you're ready for AI agents, then build the workflows that work." />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+<style>
+  @keyframes blobFloat {
+    0%{transform:translate(0,0) scale(1)}
+    33%{transform:translate(20px,-30px) scale(1.05)}
+    66%{transform:translate(-15px,15px) scale(.97)}
+    100%{transform:translate(10px,-10px) scale(1.02)}
+  }
+  ::selection{background:rgba(56,178,172,0.25)}
+  html{scroll-behavior:smooth}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'DM Sans',sans-serif}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef}=React;
+
+/* Cooled-down teal-blue palette — more B2B authority, less consumer/creative */
+const C={
+  accent:"#2B8A94",accentDark:"#1F7A83",accentLight:"#3AA0AB",
+  accent2:"#1E6B8A",gradPrimary:"linear-gradient(135deg, #2B8A94 0%, #1E6B8A 100%)",
+  gradHero:"linear-gradient(135deg, #2B8A94 0%, #1E6B8A 40%, #2563EB 100%)",
+  gradPink:"linear-gradient(135deg, #2B8A94 0%, #0EA5E9 100%)",
+};
+
+const PRICING=[
+  {name:"The Audit",price:"£2,500",period:"one-time",description:"Know exactly where you stand before you spend a pound on agents.",
+    features:["Structured self-assessment across all five dimensions","Stack & data review — we verify your scores against reality","Scored against industry benchmarks","Prioritised 90-day roadmap with timelines and cost estimates","Use case mapping — which workflows you're ready for, which will fail","Executive summary for leadership buy-in"],
+    delivery:"Fully remote · Delivered in 2 weeks",cta:"Book Your Audit",gradient:C.gradPrimary,highlight:false},
+  {name:"Build + Operate",price:"£5,000",period:"per workflow",description:"We audit, design, and build your first agent workflows. Working systems, not strategy decks.",
+    features:["Everything in The Audit","1–3 production agent workflows delivered","Governance framework and review processes","Async team training — briefing guides, review playbooks, worked examples","30-day support window post-delivery"],
+    delivery:"Fully remote · Delivered in 2–4 weeks",cta:"Start Building",gradient:C.gradHero,highlight:true},
+  {name:"Retained",price:"£2,000",period:"/month",description:"Ongoing agent operations — new workflows, optimisation, and governance as your needs evolve.",
+    features:["Monthly workflow builds and refinements","Agent performance monitoring and reporting","Governance updates as your deployment scales","Priority access — 24hr response on new requests","Quarterly readiness re-assessment"],
+    delivery:"Fully remote · 3-month minimum",cta:"Get in Touch",gradient:"linear-gradient(135deg, #10B981 0%, #1E6B8A 100%)",highlight:false},
+];
+const STATS=[{number:"90%",label:"of CMOs will pilot AI agents by 2027",source:"Gartner"},{number:"<10%",label:"have successfully scaled agents",source:"McKinsey"},{number:"$4.5T",label:"productivity unlock — if done right",source:"Cognizant"}];
+const DIMS=[{num:"01",name:"Data Readiness",desc:"Can your systems feed an agent what it needs?",icon:"◈"},{num:"02",name:"Process Clarity",desc:"Are workflows documented enough for an agent to follow?",icon:"◇"},{num:"03",name:"Governance",desc:"Who reviews what the agent produces — and how?",icon:"△"},{num:"04",name:"Stack Access",desc:"Can your tools talk to each other programmatically?",icon:"○"},{num:"05",name:"Team Readiness",desc:"Can your team brief, supervise, and iterate with agents?",icon:"□"}];
+
+function useScrollReveal(){const ref=useRef(null);const[vis,setVis]=useState(false);useEffect(()=>{const obs=new IntersectionObserver(([e])=>{if(e.isIntersecting)setVis(true)},{threshold:0.12});if(ref.current)obs.observe(ref.current);return()=>obs.disconnect()},[]);return[ref,vis]}
+function Reveal({children,className="",delay=0}){const[ref,vis]=useScrollReveal();return React.createElement('div',{ref,className,style:{transition:`opacity 0.7s ease ${delay}ms, transform 0.7s ease ${delay}ms`,opacity:vis?1:0,transform:vis?"translateY(0)":"translateY(24px)"}},children)}
+function Blob({color,size,top,left,delay=0}){return React.createElement('div',{className:"absolute rounded-full pointer-events-none",style:{background:color,width:size,height:size,top,left,filter:"blur(80px)",opacity:0.25,animation:`blobFloat 14s ease-in-out ${delay}s infinite alternate`}})}
+function Glass({children,className="",hover=true,style={}}){return React.createElement('div',{className:`relative ${className}`,style:{background:"rgba(255,255,255,0.55)",backdropFilter:"blur(20px)",WebkitBackdropFilter:"blur(20px)",borderRadius:16,border:"1px solid rgba(255,255,255,0.4)",transition:"all 0.3s ease",...style}},children)}
+
+function Nav(){
+  const[scrolled,setScrolled]=useState(false);
+  useEffect(()=>{const fn=()=>setScrolled(window.scrollY>40);window.addEventListener("scroll",fn);return()=>window.removeEventListener("scroll",fn)},[]);
+  return React.createElement('nav',{className:"sticky top-0 left-0 right-0 z-50 transition-all duration-500",style:{background:"rgba(255,255,255,0.75)",backdropFilter:"blur(16px)",WebkitBackdropFilter:"blur(16px)",borderBottom:"1px solid rgba(255,255,255,0.3)"}},
+    React.createElement('div',{className:"max-w-6xl mx-auto px-6 py-4 flex items-center justify-between"},
+      React.createElement('a',{href:"#",className:"flex items-center gap-2 no-underline"},
+        React.createElement('div',{style:{width:28,height:28,borderRadius:8,background:C.gradPrimary,display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontSize:12,fontWeight:700}},"A"),
+        React.createElement('span',{style:{fontWeight:600,fontSize:18,color:"#1F2937"}},"AgentSpec")),
+      React.createElement('div',{className:"hidden md:flex items-center gap-8"},
+        React.createElement('a',{href:"#framework",className:"text-gray-500 hover:text-gray-800 text-sm no-underline"},"Framework"),
+        React.createElement('a',{href:"#how",className:"text-gray-500 hover:text-gray-800 text-sm no-underline"},"How It Works"),
+        React.createElement('a',{href:"#pricing",className:"text-gray-500 hover:text-gray-800 text-sm no-underline"},"Pricing"),
+        React.createElement('a',{href:"#cta",className:"text-white text-sm font-medium px-5 py-2 rounded-xl no-underline",style:{background:C.gradPrimary}},"Get the Audit"))))
+}
+
+function Hero(){
+  return React.createElement('div',{className:"relative overflow-hidden",style:{background:"linear-gradient(160deg,#f0f9ff 0%,#ecfeff 20%,#f0fdfa 40%,#f8fafc 70%,#f0f9ff 100%)"}},
+    React.createElement(Blob,{color:"linear-gradient(135deg,#99f6e4,#2dd4bf)",size:"500px",top:"-120px",left:"-100px",delay:0}),
+    React.createElement(Blob,{color:"linear-gradient(135deg,#bae6fd,#38bdf8)",size:"400px",top:"60%",left:"65%",delay:3}),
+    React.createElement(Blob,{color:"linear-gradient(135deg,#a7f3d0,#34d399)",size:"350px",top:"30%",left:"80%",delay:6}),
+    React.createElement(Blob,{color:"linear-gradient(135deg,#bfdbfe,#60a5fa)",size:"300px",top:"70%",left:"10%",delay:4}),
+    React.createElement('div',{className:"relative z-10 max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center",style:{paddingTop:"60px",paddingBottom:"40px"}},
+      React.createElement('div',null,
+        React.createElement(Reveal,null,React.createElement('div',{className:"inline-flex items-center gap-2 px-4 py-1 rounded-full mb-8 text-xs font-medium border",style:{color:C.accent,borderColor:"#99f6e4",background:"rgba(43,138,148,0.06)"}},React.createElement('span',{className:"w-1.5 h-1.5 rounded-full",style:{background:C.accent}}),"AgentSpec — AI Agent Readiness")),
+        React.createElement(Reveal,{delay:100},React.createElement('h1',{className:"text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 leading-tight mb-6"},"Most AI agent",React.createElement('br'),"pilots ",React.createElement('span',{style:{backgroundImage:C.gradHero,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}},"fail."),React.createElement('br'),"Yours won't.")),
+        React.createElement(Reveal,{delay:200},React.createElement('p',{className:"text-gray-500 text-lg leading-relaxed mb-10 max-w-lg"},"We audit your marketing operation across five dimensions, tell you exactly where you're ready for agents — and where you'll waste money — then build the workflows that actually work.")),
+        React.createElement(Reveal,{delay:300},React.createElement('div',{className:"flex flex-col sm:flex-row gap-3"},
+          React.createElement('a',{href:"#pricing",className:"text-white font-semibold px-8 py-4 rounded-xl text-center no-underline",style:{background:C.gradPrimary}},"See Pricing"),
+          React.createElement('a',{href:"#framework",className:"bg-white bg-opacity-60 hover:bg-opacity-80 border border-white border-opacity-60 text-gray-700 font-medium px-8 py-4 rounded-xl text-center no-underline"},"Read the Framework")))),
+      React.createElement(Reveal,{delay:400},
+        React.createElement(Glass,{className:"p-8 md:p-10"},
+          React.createElement('div',{className:"rounded-xl p-6 mb-6 text-white",style:{background:C.gradHero}},
+            React.createElement('div',{className:"text-sm font-medium opacity-80 mb-2"},"Your Readiness Score"),
+            React.createElement('div',{className:"text-5xl font-bold mb-1"},"—",React.createElement('span',{className:"text-lg font-normal opacity-70"},"/25")),
+            React.createElement('div',{className:"text-sm opacity-70"},"Complete the audit to find out")),
+          React.createElement('div',{className:"space-y-3"},DIMS.map((d,i)=>React.createElement('div',{key:i,className:"flex items-center gap-3"},
+            React.createElement('div',{className:"w-8 h-8 rounded-lg flex items-center justify-center text-sm border",style:{borderColor:"#ccfbf1",background:"rgba(43,138,148,0.06)",color:C.accent,fontWeight:600}},d.icon),
+            React.createElement('div',{className:"flex-1 text-gray-800 text-sm font-medium"},d.name),
+            React.createElement('div',{className:"flex gap-1"},[1,2,3,4,5].map(n=>React.createElement('div',{key:n,className:"w-2 h-2 rounded-full",style:{background:"#ccfbf1"}}))))))))),
+    React.createElement('div',{className:"relative z-10 max-w-6xl mx-auto px-6",style:{paddingBottom:"30px",paddingTop:"10px"}},
+      React.createElement(Reveal,{delay:500},
+        React.createElement(Glass,{className:"grid grid-cols-1 md:grid-cols-3 gap-0 p-6"},
+          STATS.map((s,i)=>React.createElement('div',{key:i,className:"text-center px-6 py-2",style:{borderRight:i<2?"1px solid rgba(43,138,148,0.1)":"none"}},
+            React.createElement('div',{className:"text-2xl font-bold mb-1",style:{backgroundImage:C.gradPrimary,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}},s.number),
+            React.createElement('div',{className:"text-gray-500 text-sm leading-snug"},s.label),
+            React.createElement('div',{className:"text-gray-300 text-xs mt-1"},s.source)))))))
+}
+
+function Problem(){
+  const gaps=[{gap:"Data",symptom:"\"The agent keeps using outdated pricing\"",color:C.accent},{gap:"Process",symptom:"\"It produced something, but not what we wanted\"",color:"#0EA5E9"},{gap:"Governance",symptom:"\"Who approved publishing that?\"",color:C.accent2},{gap:"Stack",symptom:"\"We copy-paste between three platforms\"",color:"#2563EB"},{gap:"Team",symptom:"\"I asked for a blog post and got generic garbage\"",color:"#10B981"}];
+  return React.createElement('section',{className:"relative py-28 overflow-hidden",style:{background:"linear-gradient(180deg,#f8fafc 0%,#f0fdfa 50%,#f0f9ff 100%)"}},
+    React.createElement(Blob,{color:"linear-gradient(135deg,#fde68a,#fbbf24)",size:"350px",top:"10%",left:"75%",delay:2}),
+    React.createElement('div',{className:"relative z-10 max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-16 items-center"},
+      React.createElement('div',null,
+        React.createElement(Reveal,null,React.createElement('div',{className:"inline-flex items-center gap-2 px-3 py-1 rounded-full mb-6 text-xs font-medium border",style:{color:"#DC2626",borderColor:"#fecaca",background:"rgba(239,68,68,0.04)"}},"The Problem")),
+        React.createElement(Reveal,{delay:100},React.createElement('h2',{className:"text-3xl md:text-4xl font-bold text-gray-900 leading-tight mb-6"},"The technology isn't the problem.",React.createElement('br'),React.createElement('span',{style:{backgroundImage:C.gradPrimary,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}},"Your organisation is."))),
+        React.createElement(Reveal,{delay:200},React.createElement('div',{className:"space-y-4 text-gray-500 text-base leading-relaxed"},
+          React.createElement('p',null,"Gartner says 90% of CMOs will pilot AI agents by 2027. McKinsey says fewer than 10% have scaled them successfully. That's not a technology gap. It's a readiness gap."),
+          React.createElement('p',null,"Most pilots fail for the same five reasons. Data is fragmented. Processes live in people's heads. Nobody has decided who reviews agent output. Tools can't talk to each other. And teams don't know the difference between a vague prompt and a structured brief."),
+          React.createElement('p',{className:"font-medium text-gray-800"},"These are organisational problems that AI makes visible and urgent.")))),
+      React.createElement(Reveal,{delay:300},
+        React.createElement(Glass,{className:"p-8"},
+          React.createElement('div',{className:"space-y-4"},gaps.map((item,i)=>React.createElement('div',{key:i,className:"flex items-start gap-4 p-3 rounded-xl"},
+            React.createElement('div',{className:"w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-white text-xs font-bold",style:{background:item.color}},item.gap[0]),
+            React.createElement('div',null,React.createElement('div',{className:"text-gray-800 text-sm font-semibold"},item.gap," gap"),React.createElement('div',{className:"text-gray-400 text-sm italic"},item.symptom)))))))))
+}
+
+function Framework(){
+  const grads=["linear-gradient(135deg,#2dd4bf,#14b8a6)","linear-gradient(135deg,#2B8A94,#1E6B8A)","linear-gradient(135deg,#0EA5E9,#2563EB)","linear-gradient(135deg,#60a5fa,#3b82f6)","linear-gradient(135deg,#34d399,#10b981)"];
+  return React.createElement('section',{id:"framework",className:"relative py-28 overflow-hidden",style:{background:"linear-gradient(180deg,#f0f9ff 0%,#f8fafc 50%,#f0fdfa 100%)"}},
+    React.createElement(Blob,{color:"linear-gradient(135deg,#6ee7b7,#34d399)",size:"300px",top:"20%",left:"-5%",delay:1}),
+    React.createElement(Blob,{color:"linear-gradient(135deg,#7dd3fc,#38bdf8)",size:"280px",top:"60%",left:"85%",delay:4}),
+    React.createElement('div',{className:"relative z-10 max-w-6xl mx-auto px-6"},
+      React.createElement(Reveal,null,React.createElement('div',{className:"inline-flex items-center gap-2 px-3 py-1 rounded-full mb-6 text-xs font-medium border",style:{color:C.accent2,borderColor:"#bae6fd",background:"rgba(30,107,138,0.04)"}},"The Framework")),
+      React.createElement(Reveal,{delay:100},React.createElement('h2',{className:"text-3xl md:text-4xl font-bold text-gray-900 leading-tight mb-4 max-w-2xl"},"Five dimensions. One score.",React.createElement('br'),"A clear next step.")),
+      React.createElement(Reveal,{delay:150},React.createElement('p',{className:"text-gray-500 text-lg mb-14 max-w-xl"},"Each dimension is scored 1–5. Your lowest score is your binding constraint. Fix it first — everything else follows.")),
+      React.createElement('div',{className:"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"},DIMS.map((d,i)=>
+        React.createElement(Reveal,{key:i,delay:200+i*80},
+          React.createElement(Glass,{className:"p-6 h-full group"},
+            React.createElement('div',{className:"w-10 h-10 rounded-xl flex items-center justify-center text-white text-lg font-bold mb-4",style:{background:grads[i]}},d.num),
+            React.createElement('h3',{className:"text-gray-900 font-bold text-base mb-2"},d.name),
+            React.createElement('p',{className:"text-gray-400 text-sm leading-relaxed"},d.desc))))),
+      React.createElement(Reveal,{delay:700},
+        React.createElement(Glass,{className:"mt-14 p-8 md:p-10"},
+          React.createElement('div',{className:"grid grid-cols-2 md:grid-cols-4 gap-6"},
+            [{range:"5–10",level:"Not Ready",color:"#DC2626",bg:"rgba(239,68,68,0.06)"},{range:"11–15",level:"Emerging",color:"#D97706",bg:"rgba(217,119,6,0.06)"},{range:"16–20",level:"Capable",color:"#059669",bg:"rgba(5,150,105,0.06)"},{range:"21–25",level:"Advanced",color:C.accent2,bg:"rgba(30,107,138,0.06)"}].map((s,i)=>
+              React.createElement('div',{key:i,className:"text-center p-4 rounded-xl",style:{background:s.bg}},
+                React.createElement('div',{className:"text-2xl font-bold mb-1",style:{color:s.color}},s.range),
+                React.createElement('div',{className:"text-gray-800 font-semibold text-sm mb-1"},s.level))))))))
+}
+
+function HowItWorks(){
+  const steps=[{num:"01",title:"You complete the assessment",desc:"A structured questionnaire across all five dimensions — about 90 minutes, at your own pace. We also review your actual stack. We score what's real, not what people claim in meetings.",grad:"linear-gradient(135deg,#2dd4bf,#2B8A94)"},{num:"02",title:"We deliver the diagnosis",desc:"Within two weeks: a scored assessment, prioritised roadmap, and honest advice on what to build, fix, or leave alone. Everything async, everything remote.",grad:C.gradPrimary},{num:"03",title:"We build",desc:"We design and build your first agent workflows. Governance included. Review playbooks included. Working systems delivered in weeks, not quarters.",grad:"linear-gradient(135deg,#1E6B8A,#2563EB)"}];
+  return React.createElement('section',{id:"how",className:"relative py-28 overflow-hidden",style:{background:"linear-gradient(180deg,#f0fdfa 0%,#ecfeff 50%,#f0f9ff 100%)"}},
+    React.createElement(Blob,{color:"linear-gradient(135deg,#2B8A94,#1E6B8A)",size:"400px",top:"10%",left:"70%",delay:2}),
+    React.createElement('div',{className:"relative z-10 max-w-6xl mx-auto px-6"},
+      React.createElement(Reveal,null,React.createElement('div',{className:"inline-flex items-center gap-2 px-3 py-1 rounded-full mb-6 text-xs font-medium border",style:{color:C.accent,borderColor:"#99f6e4",background:"rgba(43,138,148,0.04)"}},"How It Works")),
+      React.createElement(Reveal,{delay:100},React.createElement('h2',{className:"text-3xl md:text-4xl font-bold text-gray-900 leading-tight mb-16 max-w-xl"},"Clarity before commitment.")),
+      React.createElement('div',{className:"grid md:grid-cols-3 gap-6"},steps.map((s,i)=>
+        React.createElement(Reveal,{key:i,delay:200+i*120},
+          React.createElement(Glass,{className:"p-8 h-full"},
+            React.createElement('div',{className:"w-12 h-12 rounded-xl flex items-center justify-center text-white text-sm font-bold mb-5",style:{background:s.grad}},s.num),
+            React.createElement('h3',{className:"text-gray-900 font-bold text-xl mb-3"},s.title),
+            React.createElement('p',{className:"text-gray-500 text-sm leading-relaxed"},s.desc)))))))
+}
+
+function Principles(){
+  const items=[{title:"The 70/30 Rule",body:"Agents handle 70%. You retain 30% — all decision-making, quality judgment, and strategic direction. We design for human-in-the-loop because that's what actually works.",icon:"⚖",grad:"linear-gradient(135deg,#2dd4bf,#14b8a6)"},{title:"Specification Is the Product",body:"Agent output quality is determined by brief quality, not model capability. We build the briefs, workflows, and review processes that turn generic AI into something useful.",icon:"✎",grad:C.gradPrimary},{title:"Trust Is Structural",body:"We don't rely on agents behaving well. Permission boundaries, review workflows, and audit trails that hold regardless. When something goes wrong, you'll know immediately.",icon:"🛡",grad:"linear-gradient(135deg,#1E6B8A,#2563EB)"}];
+  return React.createElement('section',{className:"relative py-28 overflow-hidden",style:{background:"linear-gradient(180deg,#f0f9ff 0%,#f8fafc 100%)"}},
+    React.createElement(Blob,{color:"linear-gradient(135deg,#fde68a,#f59e0b)",size:"250px",top:"30%",left:"0%",delay:3}),
+    React.createElement('div',{className:"relative z-10 max-w-6xl mx-auto px-6"},
+      React.createElement(Reveal,null,React.createElement('div',{className:"inline-flex items-center gap-2 px-3 py-1 rounded-full mb-6 text-xs font-medium border",style:{color:"#059669",borderColor:"#a7f3d0",background:"rgba(5,150,105,0.04)"}},"Principles")),
+      React.createElement(Reveal,{delay:100},React.createElement('h2',{className:"text-3xl md:text-4xl font-bold text-gray-900 leading-tight mb-14"},"How we work.")),
+      React.createElement('div',{className:"grid md:grid-cols-3 gap-6"},items.map((item,i)=>
+        React.createElement(Reveal,{key:i,delay:200+i*100},
+          React.createElement(Glass,{className:"p-8 h-full"},
+            React.createElement('div',{className:"w-12 h-12 rounded-xl flex items-center justify-center text-white text-xl mb-5",style:{background:item.grad}},item.icon),
+            React.createElement('h3',{className:"text-gray-900 font-bold text-lg mb-3"},item.title),
+            React.createElement('p',{className:"text-gray-400 text-sm leading-relaxed"},item.body)))))))
+}
+
+function PricingSection(){
+  return React.createElement('section',{id:"pricing",className:"relative py-28 overflow-hidden",style:{background:"linear-gradient(180deg,#f8fafc 0%,#ecfeff 40%,#f0fdfa 100%)"}},
+    React.createElement(Blob,{color:"linear-gradient(135deg,#2dd4bf,#14b8a6)",size:"350px",top:"5%",left:"80%",delay:1}),
+    React.createElement(Blob,{color:"linear-gradient(135deg,#60a5fa,#2563EB)",size:"300px",top:"65%",left:"-5%",delay:4}),
+    React.createElement('div',{className:"relative z-10 max-w-6xl mx-auto px-6"},
+      React.createElement('div',{className:"text-center mb-16"},
+        React.createElement(Reveal,null,React.createElement('div',{className:"inline-flex items-center gap-2 px-3 py-1 rounded-full mb-6 text-xs font-medium border",style:{color:C.accent,borderColor:"#99f6e4",background:"rgba(43,138,148,0.04)"}},"Pricing")),
+        React.createElement(Reveal,{delay:100},React.createElement('h2',{className:"text-3xl md:text-4xl font-bold text-gray-900 leading-tight mb-4"},"Fixed prices. No surprises.")),
+        React.createElement(Reveal,{delay:150},React.createElement('p',{className:"text-gray-500 text-lg max-w-lg mx-auto"},"Everything remote. Everything async. Every engagement starts with the audit. No lock-in."))),
+      React.createElement('div',{className:"grid md:grid-cols-3 gap-6 items-start"},PRICING.map((tier,i)=>
+        React.createElement(Reveal,{key:i,delay:200+i*100},
+          React.createElement('div',{className:"relative rounded-2xl p-8",style:{background:tier.highlight?"rgba(255,255,255,0.75)":"rgba(255,255,255,0.55)",backdropFilter:"blur(20px)",border:tier.highlight?"2px solid rgba(43,138,148,0.25)":"1px solid rgba(255,255,255,0.5)",transform:tier.highlight?"scale(1.03)":"scale(1)"}},
+            tier.highlight&&React.createElement('div',{className:"absolute -top-3 left-8 text-white text-xs font-semibold px-3 py-1 rounded-full",style:{background:C.gradPrimary}},"Most Popular"),
+            React.createElement('div',{className:"h-1 w-16 rounded-full mb-6",style:{background:tier.gradient}}),
+            React.createElement('h3',{className:"font-bold text-xl text-gray-900 mb-1"},tier.name),
+            React.createElement('div',{className:"flex items-baseline gap-1 mb-1"},
+              React.createElement('span',{className:"text-4xl font-bold",style:{backgroundImage:tier.gradient,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}},tier.price),
+              React.createElement('span',{className:"text-gray-400 text-sm"},tier.period)),
+            React.createElement('p',{className:"text-gray-400 text-sm mb-6 leading-relaxed"},tier.description),
+            React.createElement('ul',{className:"space-y-3 mb-8"},tier.features.map((f,j)=>
+              React.createElement('li',{key:j,className:"flex items-start gap-3"},
+                React.createElement('div',{className:"w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5",style:{background:"rgba(43,138,148,0.08)"}},
+                  React.createElement('svg',{className:"w-3 h-3",style:{color:C.accent},fill:"none",stroke:"currentColor",viewBox:"0 0 24 24"},
+                    React.createElement('path',{strokeLinecap:"round",strokeLinejoin:"round",strokeWidth:2.5,d:"M5 13l4 4L19 7"}))),
+                React.createElement('span',{className:"text-gray-600 text-sm"},f)))),
+            React.createElement('div',{className:"text-gray-400 text-xs mb-4"},tier.delivery),
+            React.createElement('a',{href:"#cta",className:"block text-center text-white font-semibold py-3 px-6 rounded-xl text-sm no-underline",style:{background:tier.gradient}},tier.cta)))))))
+}
+
+function CTA(){
+  const[email,setEmail]=useState("");const[submitted,setSubmitted]=useState(false);
+  return React.createElement('section',{id:"cta",className:"relative py-28 overflow-hidden",style:{background:"linear-gradient(160deg,#0c4a6e 0%,#164e63 40%,#134e4a 100%)"}},
+    React.createElement(Blob,{color:"linear-gradient(135deg,#2dd4bf,#14b8a6)",size:"400px",top:"-10%",left:"60%",delay:0}),
+    React.createElement(Blob,{color:"linear-gradient(135deg,#38bdf8,#0ea5e9)",size:"300px",top:"60%",left:"5%",delay:3}),
+    React.createElement('div',{className:"relative z-10 max-w-3xl mx-auto px-6 text-center"},
+      React.createElement(Reveal,null,React.createElement('h2',{className:"text-3xl md:text-4xl font-bold text-white leading-tight mb-6"},"Ready to find out where you stand?")),
+      React.createElement(Reveal,{delay:100},
+        React.createElement('p',{className:"text-teal-100 text-lg mb-4 max-w-xl mx-auto",style:{color:"#a7f3d0"}},"Download the full AI Agent Readiness Audit framework — five-dimension scoring, worked case study, and prioritisation matrix. Free."),
+        React.createElement('p',{className:"text-sm mb-10",style:{color:"#5eead4"}},"Or skip the reading and book a call. We'll tell you in 30 minutes whether your team is ready.")),
+      React.createElement(Reveal,{delay:200},
+        !submitted?React.createElement('div',{className:"flex flex-col sm:flex-row gap-3 max-w-lg mx-auto mb-8"},
+          React.createElement('input',{type:"email",placeholder:"your@email.com",value:email,onChange:e=>setEmail(e.target.value),className:"flex-1 bg-white bg-opacity-10 border border-white border-opacity-20 text-white px-5 py-3 rounded-xl text-sm outline-none",style:{backdropFilter:"blur(10px)"}}),
+          React.createElement('button',{onClick:()=>{if(email.includes("@"))setSubmitted(true)},className:"text-white font-semibold px-8 py-3 rounded-xl text-sm whitespace-nowrap",style:{background:C.gradPrimary}},"Get the Framework")):
+        React.createElement('div',{className:"rounded-2xl p-6 max-w-lg mx-auto mb-8 border border-white border-opacity-20",style:{background:"rgba(255,255,255,0.08)",backdropFilter:"blur(12px)"}},
+          React.createElement('div',{className:"text-white font-semibold mb-1"},"Check your inbox."),
+          React.createElement('div',{className:"text-sm",style:{color:"#a7f3d0"}},"The full audit framework is on its way."))),
+      React.createElement(Reveal,{delay:300},
+        React.createElement('div',{className:"flex items-center justify-center gap-4 text-sm"},
+          React.createElement('span',{style:{color:"#5eead4"}},"or"),
+          React.createElement('a',{href:"mailto:hello@agentspec.co",className:"no-underline font-medium",style:{color:"#a7f3d0"}},"hello@agentspec.co →")))))
+}
+
+function Footer(){
+  return React.createElement('footer',{className:"py-10 border-t",style:{background:"linear-gradient(180deg,#f8fafc,#f0fdfa)",borderColor:"rgba(43,138,148,0.08)"}},
+    React.createElement('div',{className:"max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4"},
+      React.createElement('div',{className:"flex items-center gap-2"},
+        React.createElement('div',{style:{width:24,height:24,borderRadius:6,background:C.gradPrimary,display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontSize:10,fontWeight:700}},"A"),
+        React.createElement('span',{className:"font-semibold text-gray-700 text-sm"},"AgentSpec")),
+      React.createElement('div',{className:"text-gray-400 text-sm"},"Intelligence is abundant. Integration is scarce. That's where we work."),
+      React.createElement('div',{className:"text-gray-300 text-xs"},"© 2026 AgentSpec")))
+}
+
+function App(){
+  return React.createElement('div',{className:"min-h-screen"},
+    React.createElement(Nav,null),React.createElement(Hero,null),React.createElement(Problem,null),React.createElement(Framework,null),
+    React.createElement(HowItWorks,null),React.createElement(Principles,null),React.createElement(PricingSection,null),
+    React.createElement(CTA,null),React.createElement(Footer,null))
+}
+
+ReactDOM.render(React.createElement(App),document.getElementById('root'));
+</script>
+</body>
+</html>

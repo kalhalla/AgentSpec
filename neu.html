@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AgentSpec — AI Agent Readiness Audit (Neumorphism)</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+<style>
+  html{scroll-behavior:smooth}
+  ::selection{background:rgba(74,143,168,0.25)}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Outfit',sans-serif;background:#E4EBF1}
+  a{text-decoration:none}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef}=React;
+const h=React.createElement;
+
+const N={
+  bg:"#E4EBF1",bgDark:"#D1D9E6",light:"#FAFBFF",
+  raised:"8px 8px 16px rgba(22,27,29,0.18), -8px -8px 16px #FAFBFF",
+  raisedSm:"5px 5px 10px rgba(22,27,29,0.15), -5px -5px 10px #FAFBFF",
+  inset:"inset 4px 4px 8px rgba(22,27,29,0.18), inset -4px -4px 8px #FAFBFF",
+  insetSm:"inset 3px 3px 6px rgba(22,27,29,0.15), inset -3px -3px 6px #FAFBFF",
+  accent:"#4A8FA8",accentDark:"#3A7A91",
+  text:"#3A3F47",muted:"#6E7A8A",light2:"#9AA5B4",
+};
+
+const PRICING=[
+  {name:"The Audit",price:"£2,500",period:"one-time",description:"Know exactly where you stand before you spend a pound on agents.",features:["Structured self-assessment across all five dimensions","Stack & data review — we verify scores against reality","Scored against industry benchmarks","Prioritised 90-day roadmap","Use case mapping — what's ready, what will fail","Executive summary for leadership buy-in"],delivery:"Fully remote · 2 weeks",cta:"Book Your Audit"},
+  {name:"Build + Operate",price:"£5,000",period:"per workflow",description:"We audit, design, and build your first agent workflows.",features:["Everything in The Audit","1–3 production agent workflows delivered","Governance framework & review processes","Async team training — guides, playbooks, examples","30-day support post-delivery"],delivery:"Fully remote · 2–4 weeks",cta:"Start Building",popular:true},
+  {name:"Retained",price:"£2,000",period:"/month",description:"Ongoing agent ops — new workflows, optimisation, governance.",features:["Monthly workflow builds & refinements","Agent performance monitoring","Governance updates as you scale","Priority access — 24hr response","Quarterly readiness re-assessment"],delivery:"Fully remote · 3-month min.",cta:"Get in Touch"},
+];
+const DIMS=[{n:"01",name:"Data Readiness",q:"Can your systems feed an agent what it needs?"},{n:"02",name:"Process Clarity",q:"Are workflows documented enough to follow?"},{n:"03",name:"Governance",q:"Who reviews what the agent produces?"},{n:"04",name:"Stack Access",q:"Can your tools talk to each other?"},{n:"05",name:"Team Readiness",q:"Can your team brief and supervise agents?"}];
+const STATS=[{n:"90%",l:"of CMOs will pilot AI agents by 2027",s:"Gartner"},{n:"<10%",l:"have scaled agents successfully",s:"McKinsey"},{n:"$4.5T",l:"productivity unlock — if done right",s:"Cognizant"}];
+
+function useReveal(){const ref=useRef(null);const[v,setV]=useState(false);useEffect(()=>{const o=new IntersectionObserver(([e])=>{if(e.isIntersecting)setV(true)},{threshold:0.12});if(ref.current)o.observe(ref.current);return()=>o.disconnect()},[]);return[ref,v]}
+function Reveal({children,delay=0,className=""}){const[ref,v]=useReveal();return h('div',{ref,className,style:{transition:`opacity 0.6s ease ${delay}ms, transform 0.6s ease ${delay}ms`,opacity:v?1:0,transform:v?"translateY(0)":"translateY(20px)"}},children)}
+function NeuCard({children,className="",inset=false,style={},hover=true}){const[hov,setHov]=useState(false);return h('div',{className,onMouseEnter:()=>hover&&setHov(true),onMouseLeave:()=>hover&&setHov(false),style:{background:N.bg,borderRadius:20,boxShadow:inset?N.inset:(hov?N.inset:N.raised),transition:"box-shadow 0.3s ease, transform 0.3s ease",transform:hov&&hover?"scale(0.985)":"scale(1)",...style}},children)}
+function NeuBtn({children,href="#",accent=false,className="",onClick}){const[p,setP]=useState(false);return h('a',{href,className:`inline-block text-center font-semibold text-sm select-none ${className}`,onClick,onMouseDown:()=>setP(true),onMouseUp:()=>setP(false),onMouseLeave:()=>setP(false),style:{background:accent?N.accent:N.bg,color:accent?"#fff":N.text,borderRadius:14,padding:"14px 32px",boxShadow:p?(accent?"inset 3px 3px 6px rgba(0,0,0,0.25), inset -3px -3px 6px rgba(255,255,255,0.1)":N.insetSm):(accent?"5px 5px 10px rgba(22,27,29,0.2), -5px -5px 10px #FAFBFF":N.raisedSm),transition:"box-shadow 0.15s ease, transform 0.15s ease",transform:p?"scale(0.97)":"scale(1)",cursor:"pointer"}},children)}
+
+function Nav(){
+  const[sc,setSc]=useState(false);
+  useEffect(()=>{const fn=()=>setSc(window.scrollY>40);window.addEventListener("scroll",fn);return()=>window.removeEventListener("scroll",fn)},[]);
+  return h('nav',{className:"sticky top-0 left-0 right-0 z-50 transition-all duration-300",style:{background:N.bg,boxShadow:"0 4px 14px rgba(22,27,29,0.06)"}},
+    h('div',{className:"max-w-6xl mx-auto px-6 py-4 flex items-center justify-between"},
+      h('a',{href:"#",className:"flex items-center gap-2"},
+        h('div',{style:{width:32,height:32,borderRadius:10,background:N.bg,boxShadow:N.raisedSm,display:"flex",alignItems:"center",justifyContent:"center",color:N.accent,fontWeight:800,fontSize:14}},"A"),
+        h('span',{style:{fontWeight:600,fontSize:18,color:N.text}},"AgentSpec")),
+      h('div',{className:"hidden md:flex items-center gap-8"},
+        h('a',{href:"#framework",className:"text-sm",style:{color:N.muted}},"Framework"),
+        h('a',{href:"#how-it-works",className:"text-sm",style:{color:N.muted}},"How It Works"),
+        h('a',{href:"#pricing",className:"text-sm",style:{color:N.muted}},"Pricing"),
+        h(NeuBtn,{href:"#cta",accent:true},"Get the Audit"))))
+}
+
+function Hero(){
+  return h('div',{style:{background:N.bg}},
+    h('div',{className:"max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-16 items-center",style:{paddingTop:"60px",paddingBottom:"80px"}},
+      h('div',null,
+        h(Reveal,null,h('div',{className:"inline-block px-4 py-1 rounded-full text-xs font-medium mb-8",style:{background:N.bg,boxShadow:N.raisedSm,color:N.accent}},"AgentSpec — AI Agent Readiness")),
+        h(Reveal,{delay:100},h('h1',{className:"text-4xl md:text-5xl font-bold leading-tight mb-6",style:{color:N.text}},"Most AI agent pilots ",h('span',{style:{color:N.accent}},"fail."),h('br'),"Yours won't.")),
+        h(Reveal,{delay:200},h('p',{className:"text-base leading-relaxed mb-10 max-w-md",style:{color:N.muted}},"We audit your marketing operation across five dimensions, tell you exactly where you're ready for agents — and where you'll waste money — then build the workflows that work.")),
+        h(Reveal,{delay:300},h('div',{className:"flex flex-wrap gap-4"},h(NeuBtn,{href:"#pricing",accent:true},"See Pricing"),h(NeuBtn,{href:"#framework"},"Read the Framework")))),
+      h(Reveal,{delay:400},
+        h(NeuCard,{className:"p-8",hover:false},
+          h('div',{className:"p-6 mb-6",style:{borderRadius:16,background:N.bg,boxShadow:N.inset}},
+            h('div',{className:"text-xs font-medium mb-2",style:{color:N.light2,letterSpacing:1.5,textTransform:"uppercase"}},"Your Readiness Score"),
+            h('div',{className:"text-5xl font-bold",style:{color:N.accent}},"—",h('span',{style:{color:N.light2,fontSize:20,fontWeight:400}},"/25")),
+            h('div',{className:"text-xs mt-1",style:{color:N.light2}},"Complete the audit to find out")),
+          h('div',{className:"space-y-3"},DIMS.map((d,i)=>h('div',{key:i,className:"flex items-center gap-3"},
+            h('div',{style:{width:36,height:36,borderRadius:10,background:N.bg,boxShadow:N.raisedSm,display:"flex",alignItems:"center",justifyContent:"center",color:N.accent,fontSize:11,fontWeight:700}},d.n),
+            h('div',{className:"flex-1 text-sm font-medium",style:{color:N.text}},d.name),
+            h('div',{className:"flex gap-1"},[1,2,3,4,5].map(n=>h('div',{key:n,style:{width:8,height:8,borderRadius:"50%",background:N.bg,boxShadow:N.insetSm}}))))))))))
+}
+
+function StatsBar(){
+  return h('section',{style:{background:N.bg,paddingBottom:64}},
+    h('div',{className:"max-w-4xl mx-auto px-6"},
+      h(Reveal,null,h(NeuCard,{className:"p-8 grid grid-cols-1 md:grid-cols-3 gap-8",hover:false},
+        STATS.map((s,i)=>h('div',{key:i,className:"text-center"},
+          h('div',{className:"text-2xl font-bold mb-1",style:{color:N.accent}},s.n),
+          h('div',{className:"text-sm leading-snug",style:{color:N.muted}},s.l),
+          h('div',{className:"text-xs mt-1",style:{color:N.light2}},s.s)))))))
+}
+
+function Problem(){
+  const gaps=[{g:"Data",s:"\"The agent keeps using outdated pricing\""},{g:"Process",s:"\"It produced something, but not what we wanted\""},{g:"Governance",s:"\"Who approved publishing that?\""},{g:"Stack",s:"\"We copy-paste between three platforms\""},{g:"Team",s:"\"I asked for a blog post and got generic garbage\""}];
+  return h('section',{className:"py-24",style:{background:N.bg}},
+    h('div',{className:"max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-16 items-center"},
+      h('div',null,
+        h(Reveal,null,h('div',{className:"inline-block px-3 py-1 rounded-full text-xs font-medium mb-6",style:{background:N.bg,boxShadow:N.raisedSm,color:N.accent}},"The Problem")),
+        h(Reveal,{delay:100},h('h2',{className:"text-3xl md:text-4xl font-bold leading-tight mb-6",style:{color:N.text}},"The technology isn't the problem. ",h('span',{style:{color:N.accent}},"Your organisation is."))),
+        h(Reveal,{delay:200},h('div',{className:"space-y-4 text-base leading-relaxed",style:{color:N.muted}},
+          h('p',null,"Gartner says 90% of CMOs will pilot AI agents by 2027. McKinsey says fewer than 10% have scaled them. That's not a technology gap. It's a readiness gap."),
+          h('p',null,"Most pilots fail for five reasons. Data is fragmented. Processes live in people's heads. Nobody reviews agent output. Tools can't talk to each other. Teams can't write a structured brief."),
+          h('p',{style:{color:N.text,fontWeight:600}},"These are organisational problems that AI makes visible and urgent.")))),
+      h(Reveal,{delay:300},
+        h(NeuCard,{className:"p-6",hover:false},
+          h('div',{className:"space-y-3"},gaps.map((g,i)=>h('div',{key:i,className:"flex items-start gap-4 p-3 rounded-2xl"},
+            h('div',{style:{width:40,height:40,borderRadius:12,flexShrink:0,background:N.bg,boxShadow:N.raisedSm,display:"flex",alignItems:"center",justifyContent:"center",color:N.accent,fontSize:14,fontWeight:700}},g.g[0]),
+            h('div',null,h('div',{className:"text-sm font-semibold",style:{color:N.text}},g.g," gap"),h('div',{className:"text-sm italic",style:{color:N.light2}},g.s)))))))))
+}
+
+function Framework(){
+  return h('section',{id:"framework",className:"py-24",style:{background:N.bg}},
+    h('div',{className:"max-w-6xl mx-auto px-6"},
+      h(Reveal,null,h('div',{className:"inline-block px-3 py-1 rounded-full text-xs font-medium mb-6",style:{background:N.bg,boxShadow:N.raisedSm,color:N.accent}},"The Framework")),
+      h(Reveal,{delay:100},h('h2',{className:"text-3xl md:text-4xl font-bold leading-tight mb-4 max-w-xl",style:{color:N.text}},"Five dimensions. One score. A clear next step.")),
+      h(Reveal,{delay:150},h('p',{className:"text-lg mb-14 max-w-lg",style:{color:N.muted}},"Your lowest score is your binding constraint. Fix it first — everything else follows.")),
+      h('div',{className:"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5"},DIMS.map((d,i)=>
+        h(Reveal,{key:i,delay:200+i*80},
+          h(NeuCard,{className:"p-6 h-full"},
+            h('div',{className:"mb-4",style:{width:44,height:44,borderRadius:12,background:N.bg,boxShadow:N.inset,display:"flex",alignItems:"center",justifyContent:"center",color:N.accent,fontSize:14,fontWeight:800}},d.n),
+            h('h3',{className:"text-base font-bold mb-2",style:{color:N.text}},d.name),
+            h('p',{className:"text-sm leading-relaxed",style:{color:N.light2}},d.q))))),
+      h(Reveal,{delay:700},
+        h(NeuCard,{className:"mt-14 p-8",hover:false},
+          h('div',{className:"grid grid-cols-2 md:grid-cols-4 gap-6"},
+            [{r:"5–10",l:"Not Ready",c:"#C0616B"},{r:"11–15",l:"Emerging",c:"#C9953A"},{r:"16–20",l:"Capable",c:"#4A9B6E"},{r:"21–25",l:"Advanced",c:N.accent}].map((s,i)=>
+              h('div',{key:i,className:"text-center p-4 rounded-2xl",style:{background:N.bg,boxShadow:N.insetSm}},
+                h('div',{className:"text-xl font-bold mb-1",style:{color:s.c}},s.r),
+                h('div',{className:"text-sm font-semibold",style:{color:N.text}},s.l))))))))
+}
+
+function HowItWorks(){
+  const steps=[{n:"01",t:"You complete the assessment",d:"A structured questionnaire — about 90 minutes, at your own pace. We also review your actual stack. We score what's real."},{n:"02",t:"We deliver the diagnosis",d:"Within two weeks: scored assessment, prioritised roadmap, and honest advice. Fully async and remote."},{n:"03",t:"We build",d:"We design and build your first agent workflows. Governance, review playbooks, and training docs included."}];
+  return h('section',{id:"how-it-works",className:"py-24",style:{background:N.bg}},
+    h('div',{className:"max-w-6xl mx-auto px-6"},
+      h(Reveal,null,h('div',{className:"inline-block px-3 py-1 rounded-full text-xs font-medium mb-6",style:{background:N.bg,boxShadow:N.raisedSm,color:N.accent}},"How It Works")),
+      h(Reveal,{delay:100},h('h2',{className:"text-3xl md:text-4xl font-bold leading-tight mb-16 max-w-md",style:{color:N.text}},"Clarity before commitment.")),
+      h('div',{className:"grid md:grid-cols-3 gap-6"},steps.map((s,i)=>
+        h(Reveal,{key:i,delay:200+i*120},
+          h(NeuCard,{className:"p-8 h-full"},
+            h('div',{className:"flex flex-col items-center mb-6"},
+              h('div',{style:{width:80,height:80,borderRadius:"50%",background:N.bg,boxShadow:N.raised,display:"flex",alignItems:"center",justifyContent:"center"}},
+                h('div',{style:{width:56,height:56,borderRadius:"50%",background:N.bg,boxShadow:N.inset,display:"flex",alignItems:"center",justifyContent:"center",color:N.accent,fontWeight:700,fontSize:18}},s.n))),
+            h('h3',{className:"text-lg font-bold mb-3",style:{color:N.text}},s.t),
+            h('p',{className:"text-sm leading-relaxed",style:{color:N.muted}},s.d)))))))
+}
+
+function Principles(){
+  const items=[{t:"The 70/30 Rule",b:"Agents handle 70%. You keep decision-making, quality judgment, and strategic direction. Human-in-the-loop works.",i:"⚖"},{t:"Specification Is the Product",b:"Output quality = brief quality. We build the specs, workflows, and review processes that make generic AI useful.",i:"✎"},{t:"Trust Is Structural",b:"Permission boundaries, review workflows, and audit trails — structural safety, not hopeful instructions.",i:"🛡"}];
+  return h('section',{className:"py-24",style:{background:N.bg}},
+    h('div',{className:"max-w-6xl mx-auto px-6"},
+      h(Reveal,null,h('div',{className:"inline-block px-3 py-1 rounded-full text-xs font-medium mb-6",style:{background:N.bg,boxShadow:N.raisedSm,color:N.accent}},"Principles")),
+      h(Reveal,{delay:100},h('h2',{className:"text-3xl md:text-4xl font-bold leading-tight mb-14",style:{color:N.text}},"How we work.")),
+      h('div',{className:"grid md:grid-cols-3 gap-6"},items.map((item,i)=>
+        h(Reveal,{key:i,delay:200+i*100},
+          h(NeuCard,{className:"p-8 h-full"},
+            h('div',{style:{width:56,height:56,borderRadius:16,background:N.bg,boxShadow:N.inset,display:"flex",alignItems:"center",justifyContent:"center",fontSize:24,marginBottom:20}},item.i),
+            h('h3',{className:"text-lg font-bold mb-3",style:{color:N.text}},item.t),
+            h('p',{className:"text-sm leading-relaxed",style:{color:N.muted}},item.b)))))))
+}
+
+function PricingSection(){
+  return h('section',{id:"pricing",className:"py-24",style:{background:N.bg}},
+    h('div',{className:"max-w-6xl mx-auto px-6"},
+      h('div',{className:"text-center mb-16"},
+        h(Reveal,null,h('div',{className:"inline-block px-3 py-1 rounded-full text-xs font-medium mb-6",style:{background:N.bg,boxShadow:N.raisedSm,color:N.accent}},"Pricing")),
+        h(Reveal,{delay:100},h('h2',{className:"text-3xl md:text-4xl font-bold leading-tight mb-4",style:{color:N.text}},"Fixed prices. No surprises.")),
+        h(Reveal,{delay:150},h('p',{className:"text-lg max-w-md mx-auto",style:{color:N.muted}},"Everything remote. Everything async. No lock-in."))),
+      h('div',{className:"grid md:grid-cols-3 gap-6 items-start"},PRICING.map((tier,i)=>
+        h(Reveal,{key:i,delay:200+i*100},
+          h(NeuCard,{className:`p-8 relative ${tier.popular?"md:transform md:scale-105":""}`,style:tier.popular?{boxShadow:"12px 12px 24px rgba(22,27,29,0.22), -12px -12px 24px #FAFBFF"}:{}},
+            tier.popular&&h('div',{className:"absolute -top-3 left-8 text-white text-xs font-semibold px-3 py-1 rounded-full",style:{background:N.accent,boxShadow:"3px 3px 6px rgba(22,27,29,0.2)"}},"Most Popular"),
+            h('h3',{className:"font-bold text-xl mb-1",style:{color:N.text}},tier.name),
+            h('div',{className:"flex items-baseline gap-1 mb-1"},
+              h('span',{className:"text-3xl font-bold",style:{color:N.accent}},tier.price),
+              h('span',{className:"text-sm",style:{color:N.light2}},tier.period)),
+            h('p',{className:"text-sm mb-6",style:{color:N.muted}},tier.description),
+            h('ul',{className:"space-y-3 mb-8"},tier.features.map((f,j)=>
+              h('li',{key:j,className:"flex items-start gap-3"},
+                h('div',{style:{width:18,height:18,borderRadius:"50%",flexShrink:0,marginTop:2,background:N.bg,boxShadow:N.insetSm,display:"flex",alignItems:"center",justifyContent:"center"}},
+                  h('div',{style:{width:6,height:6,borderRadius:"50%",background:N.accent}})),
+                h('span',{className:"text-sm",style:{color:N.muted}},f)))),
+            h('div',{className:"text-xs mb-5",style:{color:N.light2}},tier.delivery),
+            h(NeuBtn,{href:"#cta",accent:tier.popular,className:"w-full block text-center"},tier.cta)))))))
+}
+
+function CTA(){
+  const[email,setEmail]=useState("");const[done,setDone]=useState(false);
+  return h('section',{id:"cta",className:"py-24",style:{background:N.bgDark}},
+    h('div',{className:"max-w-3xl mx-auto px-6 text-center"},
+      h(Reveal,null,h('h2',{className:"text-3xl md:text-4xl font-bold leading-tight mb-6",style:{color:N.text}},"Ready to find out where you stand?")),
+      h(Reveal,{delay:100},
+        h('p',{className:"text-base mb-3 max-w-lg mx-auto",style:{color:N.muted}},"Download the full AI Agent Readiness Audit — five-dimension scoring, worked case study, and prioritisation matrix. Free."),
+        h('p',{className:"text-sm mb-10",style:{color:N.light2}},"Or skip the reading and get in touch.")),
+      h(Reveal,{delay:200},
+        !done?h(NeuCard,{className:"p-6 max-w-lg mx-auto",hover:false},
+          h('div',{className:"flex flex-col sm:flex-row gap-3"},
+            h('input',{type:"email",placeholder:"your@email.com",value:email,onChange:e=>setEmail(e.target.value),className:"flex-1 text-sm outline-none",style:{background:N.bg,boxShadow:N.insetSm,borderRadius:12,padding:"12px 18px",border:"none",color:N.text}}),
+            h(NeuBtn,{accent:true,className:"whitespace-nowrap",href:"javascript:void(0)",onClick:()=>{if(email.includes("@"))setDone(true)}},"Get the Framework"))):
+        h(NeuCard,{className:"p-6 max-w-lg mx-auto",hover:false,inset:true},
+          h('div',{className:"font-semibold mb-1",style:{color:N.accent}},"Check your inbox."),
+          h('div',{className:"text-sm",style:{color:N.muted}},"The full audit framework is on its way."))),
+      h(Reveal,{delay:300},
+        h('div',{className:"mt-8 flex items-center justify-center gap-4 text-sm"},
+          h('span',{style:{color:N.light2}},"or"),
+          h('a',{href:"mailto:hello@agentspec.co",className:"font-medium",style:{color:N.accent}},"hello@agentspec.co →")))))
+}
+
+function Footer(){
+  return h('footer',{className:"py-10",style:{background:N.bg}},
+    h('div',{className:"max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4"},
+      h('div',{className:"flex items-center gap-2"},
+        h('div',{style:{width:24,height:24,borderRadius:8,background:N.bg,boxShadow:N.raisedSm,display:"flex",alignItems:"center",justifyContent:"center",color:N.accent,fontSize:10,fontWeight:800}},"A"),
+        h('span',{className:"font-semibold text-sm",style:{color:N.text}},"AgentSpec")),
+      h('div',{className:"text-sm",style:{color:N.light2}},"Intelligence is abundant. Integration is scarce. That's where we work."),
+      h('div',{className:"text-xs",style:{color:N.light2}},"© 2026 AgentSpec")))
+}
+
+function App(){
+  return h('div',{className:"min-h-screen",style:{background:N.bg}},
+    h(Nav),h(Hero),h(StatsBar),h(Problem),h(Framework),h(HowItWorks),h(Principles),h(PricingSection),h(CTA),h(Footer))
+}
+
+ReactDOM.render(h(App),document.getElementById('root'));
+</script>
+</body>
+</html>
